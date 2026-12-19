@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>春晴山居｜聞弦</title>
+  <meta name="description" content="心同碧水塵氛遠，行處山光入句明。" />
+  <meta name="theme-color" content="#c3d0bc" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="春晴山居｜聞弦" />
+  <meta property="og:description" content="心同碧水塵氛遠，行處山光入句明。" />
+
+  <!-- 載入中式書卷字體（思源宋體與霞鶩文楷） -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&family=Noto+Serif+TC:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root {
+      --sage-base: #bac9b3;
+      --butter-light: #eee6af;
+      --spring-leaf: #95b46a;
+      --paper-bg: #c3d0bc;
+      --paper-card: rgba(252, 250, 238, 0.93);
+      --ink-primary: #253320;
+      --ink-body: #3e4d37;
+      --ink-secondary: #5a6c50;
+      --ink-subtle: #6b7d61;
+      --ink-muted: rgba(37, 51, 32, 0.24);
+      --moss-deep: #496f28;
+      --moss-soft: rgba(149, 180, 106, 0.2);
+      --sun-deep: #947717;
+      --sun-soft: rgba(238, 230, 175, 0.42);
+      --border-ink: rgba(110, 134, 92, 0.34);
+      --border-dashed: rgba(114, 138, 96, 0.3);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--paper-bg);
+      color: var(--ink-primary);
+      font-family: 'Noto Serif TC', 'Songti TC', serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* 宣紙底紋與淡青、鵝黃、春綠暈染背景 */
+    body {
+      background-image:
+        radial-gradient(circle at 15% 16%, rgba(238, 230, 175, 0.55) 0%, transparent 48%),
+        radial-gradient(circle at 86% 84%, rgba(149, 180, 106, 0.36) 0%, transparent 50%),
+        radial-gradient(circle at 50% 48%, rgba(248, 245, 224, 0.36) 0%, rgba(186, 201, 179, 0.58) 100%);
+    }
+
+    button {
+      font-family: inherit;
+    }
+
+    .font-kai {
+      font-family: 'LXGW WenKai TC', 'Kaiti TC', 'DFKai-SB', 'Noto Serif TC', serif;
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* 背景水墨微塵、綻放星塵與暖金螢火畫布 */
+    #ambient-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 主容器置中（使用 100dvh 避免行動端工具列造成多餘捲動） */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: max(12px, env(safe-area-inset-top)) 12px max(16px, env(safe-area-inset-bottom));
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 32px 24px;
+      }
+    }
+
+    /* 通用宣紙卡片 */
+    .xuan-card {
+      position: relative;
+      background: var(--paper-card);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid var(--border-ink);
+      border-radius: 14px;
+      box-shadow:
+        0 18px 46px rgba(48, 66, 38, 0.12),
+        inset 0 0 0 5px rgba(243, 240, 218, 0.85),
+        inset 0 0 0 6px rgba(132, 158, 106, 0.22);
+    }
+
+    .short-rule {
+      width: 40px;
+      height: 1px;
+      background: rgba(120, 148, 94, 0.42);
+      margin: 9px auto 0;
+    }
+
+    @media (min-width: 480px) {
+      .short-rule {
+        margin-top: 12px;
+      }
+    }
+
+    /* ==================== 1. 開場使用規則畫面 ==================== */
+    .intro-screen {
+      width: 100%;
+      max-width: 460px;
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.55s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .intro-screen.is-leaving {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+      pointer-events: none;
+    }
+
+    .intro-card {
+      padding: 32px 24px;
+    }
+
+    @media (min-width: 640px) {
+      .intro-card {
+        padding: 36px 32px;
+      }
+    }
+
+    .intro-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    .intro-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: var(--ink-subtle);
+      padding-left: 0.3em;
+      margin: 0 0 8px;
+    }
+
+    .intro-title {
+      font-size: clamp(1.42rem, 5vw, 1.65rem);
+      font-weight: 700;
+      letter-spacing: 0.26em;
+      color: var(--ink-primary);
+      padding-left: 0.26em;
+      margin: 0;
+    }
+
+    .rules-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.9rem;
+      line-height: 1.7;
+      color: var(--ink-body);
+    }
+
+    @media (min-width: 640px) {
+      .rules-list {
+        font-size: 0.93rem;
+      }
+    }
+
+    .rule-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .rule-badge {
+      margin-top: 3px;
+      width: 21px;
+      height: 21px;
+      border-radius: 9999px;
+      background: rgba(149, 180, 106, 0.2);
+      border: 1px solid rgba(118, 148, 86, 0.36);
+      color: var(--moss-deep);
+      font-size: 0.74rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rule-item strong {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .intro-footer {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border-dashed);
+      text-align: center;
+    }
+
+    /* ==================== 2. 主詩箋舞台 ==================== */
+    .stage-layout {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      opacity: 0;
+      transform: translateY(14px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 900px) {
+      .stage-layout {
+        flex-direction: row;
+        align-items: flex-start;
+      }
+    }
+
+    .stage-layout.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 詩箋本體 + 右側直式書籤容器 */
+    .poem-with-tabs {
+      width: 100%;
+      max-width: 472px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .poem-card {
+      flex: 1;
+      min-width: 0;
+      padding: 20px 12px 18px;
+      border-radius: 14px 6px 14px 14px;
+      transition: border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    @media (min-width: 480px) {
+      .poem-card {
+        padding: 34px 26px 28px;
+      }
+    }
+
+    .poem-card.all-revealed {
+      border-color: rgba(149, 180, 106, 0.58);
+      box-shadow:
+        0 20px 52px rgba(116, 148, 76, 0.2),
+        inset 0 0 0 5px rgba(246, 241, 212, 0.88),
+        inset 0 0 0 6px rgba(149, 180, 106, 0.36);
+    }
+
+    .poem-header {
+      text-align: center;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 480px) {
+      .poem-header {
+        margin-bottom: 24px;
+      }
+    }
+
+    .poem-title {
+      font-size: clamp(1.45rem, 5.4vw, 1.72rem);
+      font-weight: 700;
+      letter-spacing: 0.3em;
+      color: var(--ink-primary);
+      padding-left: 0.3em;
+      margin: 0;
+    }
+
+    .poem-author {
+      font-size: 0.82rem;
+      letter-spacing: 0.28em;
+      color: var(--ink-secondary);
+      padding-left: 0.28em;
+      margin: 8px 0 0;
+    }
+
+    /* 右側五枚直式書籤列 */
+    .bookmark-rail {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding-top: 22px;
+      margin-left: -1px;
+      z-index: 4;
+      flex-shrink: 0;
+    }
+
+    .bookmark-tab {
+      position: relative;
+      width: clamp(32px, 8.6vw, 38px);
+      min-height: 56px;
+      padding: 9px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      background: rgba(228, 236, 221, 0.94);
+      border: 1px solid var(--border-ink);
+      border-left: 1px solid rgba(110, 134, 92, 0.2);
+      border-radius: 0 9px 9px 0;
+      color: var(--ink-secondary);
+      font-size: clamp(0.75rem, 2.2vw, 0.84rem);
+      letter-spacing: 0.14em;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      cursor: pointer;
+      box-shadow: 3px 4px 12px rgba(48, 66, 38, 0.09);
+      transition: transform 0.22s ease, background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+      user-select: none;
+    }
+
+    @media (min-width: 480px) {
+      .bookmark-tab {
+        min-height: 64px;
+      }
+    }
+
+    .bookmark-tab:hover {
+      transform: translateX(3px);
+      background: rgba(246, 243, 222, 0.98);
+      color: var(--ink-primary);
+    }
+
+    .bookmark-tab.is-active {
+      background: #fcfaf0;
+      color: var(--moss-deep);
+      border-color: rgba(128, 162, 86, 0.54);
+      border-left-color: #fcfaf0;
+      transform: translateX(3px);
+      font-weight: 600;
+      box-shadow: 4px 6px 14px rgba(108, 142, 68, 0.16);
+    }
+
+    .bookmark-tab.tab-reset:hover {
+      color: var(--moss-deep);
+      border-color: rgba(128, 162, 86, 0.48);
+    }
+
+    /* ==================== 詩句矩陣與 SVG 斜線層 ==================== */
+    .poem-grid-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 356px;
+      margin: 0 auto;
+    }
+
+    .diagonal-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .diag-stroke {
+      fill: none;
+      stroke-linecap: round;
+      opacity: 0;
+      transition: stroke-dashoffset 1.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.6s ease;
+    }
+
+    .diag-stroke.diag-1 {
+      stroke: rgba(126, 162, 82, 0.52);
+      stroke-width: 1.5;
+    }
+
+    .diag-stroke.diag-2 {
+      stroke: rgba(196, 174, 72, 0.54);
+      stroke-width: 1.5;
+    }
+
+    .diag-stroke.is-drawn {
+      opacity: 1;
+    }
+
+    /* touch-action: none 讓手指在詩陣內斜向滑動連筆不觸發捲頁 */
+    .poem-rows {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 1.1vw, 8px);
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .poem-row {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) 14px;
+      align-items: center;
+      justify-items: center;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 480px) {
+      .poem-row {
+        grid-template-columns: repeat(7, minmax(0, 1fr)) 16px;
+      }
+    }
+
+    .poem-row.row-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .char-cell {
+      position: relative;
+      width: clamp(32px, 8.8vw, 42px);
+      height: clamp(32px, 8.8vw, 42px);
+      padding: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--ink-primary);
+      font-size: clamp(1.12rem, 4.4vw, 1.42rem);
+      font-weight: 500;
+      cursor: pointer;
+      transition:
+        color 0.45s ease,
+        opacity 0.65s ease,
+        background-color 0.4s ease,
+        border-color 0.4s ease,
+        transform 0.25s ease,
+        text-shadow 0.45s ease,
+        box-shadow 0.45s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* 僅在滑鼠裝置套用 hover，避免手機觸控後在最後點過的字殘留淡底圓圈 */
+    @media (hover: hover) and (pointer: fine) {
+      .char-cell:hover {
+        background-color: rgba(186, 201, 179, 0.28);
+      }
+    }
+
+    .char-cell:focus-visible {
+      outline: 2px solid rgba(114, 148, 82, 0.52);
+      outline-offset: 2px;
+    }
+
+    /* 未成句前所有詩字皆可亮起一致的淡青圓底，不提前破梗 */
+    .char-cell.is-temp-lit {
+      color: var(--ink-primary);
+      background-color: rgba(186, 201, 179, 0.46);
+      border-color: rgba(120, 148, 94, 0.4);
+    }
+
+    /* 成句後採用不透明淡色圓底，使斜線只銜接於字間而不穿過字形 */
+    .char-cell.is-d1 {
+      color: var(--moss-deep);
+      font-weight: 700;
+      background-color: #e7f0dc;
+      border-color: rgba(124, 162, 78, 0.52);
+      text-shadow: 0 0 10px rgba(124, 162, 78, 0.18);
+    }
+
+    .char-cell.is-d2 {
+      color: var(--sun-deep);
+      font-weight: 700;
+      background-color: #f6f0cb;
+      border-color: rgba(196, 174, 72, 0.56);
+      text-shadow: 0 0 10px rgba(196, 174, 72, 0.2);
+    }
+
+    .char-cell.is-dimmed {
+      opacity: 0.24;
+    }
+
+    /* 整句七字成串時的外擴光環與波浪綻放 */
+    .char-cell::before {
+      content: '';
+      position: absolute;
+      inset: -2px;
+      border-radius: 9999px;
+      border: 1.5px solid transparent;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .char-cell.bloom-d1 {
+      animation: lineBloomD1 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--bloom-delay, 0ms) both;
+    }
+
+    .char-cell.bloom-d2 {
+      animation: lineBloomD2 1.25s cubic-bezier(0.22, 1, 0.36, 1) var(--bloom-delay, 0ms) both;
+    }
+
+    .char-cell.bloom-d1::before {
+      border-color: rgba(124, 162, 78, 0.68);
+      animation: haloExpand 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--bloom-delay, 0ms) both;
+    }
+
+    .char-cell.bloom-d2::before {
+      border-color: rgba(214, 192, 86, 0.72);
+      animation: haloExpand 1.35s cubic-bezier(0.22, 1, 0.36, 1) var(--bloom-delay, 0ms) both;
+    }
+
+    @keyframes lineBloomD1 {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(124, 162, 78, 0);
+      }
+      38% {
+        transform: scale(1.2);
+        box-shadow: 0 0 22px rgba(124, 162, 78, 0.42);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(124, 162, 78, 0);
+      }
+    }
+
+    @keyframes lineBloomD2 {
+      0% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(214, 192, 86, 0);
+      }
+      38% {
+        transform: scale(1.2);
+        box-shadow: 0 0 22px rgba(214, 192, 86, 0.46);
+      }
+      100% {
+        transform: scale(1);
+        box-shadow: 0 0 0 rgba(214, 192, 86, 0);
+      }
+    }
+
+    @keyframes haloExpand {
+      0% {
+        opacity: 0.9;
+        transform: scale(0.82);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.92);
+      }
+    }
+
+    .char-punct {
+      font-size: 0.9rem;
+      color: rgba(90, 108, 80, 0.72);
+      transition: opacity 0.65s ease;
+      user-select: none;
+    }
+
+    .char-punct.is-dimmed {
+      opacity: 0.22;
+    }
+
+    @keyframes charPop {
+      0% { transform: scale(0.92); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+
+    .char-pop {
+      animation: charPop 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 水墨漣漪（點字與線索指引） */
+    .char-cell::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      border: 1.5px solid rgba(112, 140, 92, 0.46);
+      opacity: 0;
+      transform: scale(0.75);
+      pointer-events: none;
+    }
+
+    .char-cell.ink-ripple::after {
+      animation: inkRipple 0.72s ease-out;
+    }
+
+    .char-cell.clue-ripple::after {
+      border-color: rgba(124, 162, 78, 0.8);
+      animation: inkRipple 1.05s ease-out 3;
+    }
+
+    .char-cell.clue-ripple-gold::after {
+      border-color: rgba(198, 174, 68, 0.84);
+      animation: inkRipple 1.05s ease-out 3;
+    }
+
+    @keyframes inkRipple {
+      0% {
+        opacity: 0.85;
+        transform: scale(0.8);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(1.68);
+      }
+    }
+
+    /* 詩箋底部簡潔進度提示 */
+    .poem-footer {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 8px;
+    }
+
+    @media (min-width: 480px) {
+      .poem-footer {
+        margin-top: 20px;
+      }
+    }
+
+    .progress-hint {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      color: rgba(96, 114, 86, 0.9);
+    }
+
+    /* 詩箋底部揭曉聯句區（CSS Grid 高度自適應，避免大字級裁切） */
+    .reveal-banner {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      margin-top: 0;
+      transition: grid-template-rows 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.55s ease, margin-top 0.55s ease;
+    }
+
+    .reveal-banner.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-top: 12px;
+    }
+
+    @media (min-width: 480px) {
+      .reveal-banner.open {
+        margin-top: 18px;
+      }
+    }
+
+    .reveal-banner-inner {
+      overflow: hidden;
+      text-align: center;
+    }
+
+    .reveal-content {
+      border-top: 1px dashed var(--border-dashed);
+      padding-top: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    @media (min-width: 480px) {
+      .reveal-content {
+        padding-top: 16px;
+        gap: 6px;
+      }
+    }
+
+    .reveal-line {
+      font-size: min(1.15rem, 4.8vw);
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      padding-left: 0.24em;
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .reveal-line.line-1 {
+      color: var(--moss-deep);
+    }
+
+    .reveal-line.line-2 {
+      color: var(--sun-deep);
+    }
+
+    @keyframes phraseFloatIn {
+      0% {
+        opacity: 0;
+        transform: translateY(8px);
+        letter-spacing: 0.34em;
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        letter-spacing: 0.24em;
+      }
+    }
+
+    .reveal-line.is-blooming {
+      animation: phraseFloatIn 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both;
+    }
+
+    .reveal-epilogue {
+      font-size: 0.82rem;
+      color: var(--ink-subtle);
+      letter-spacing: 0.14em;
+      margin: 2px 0 0;
+    }
+
+    .reveal-next-wrap {
+      padding-top: 8px;
+      padding-bottom: 4px;
+    }
+
+    @keyframes goldPulse {
+      0%, 100% {
+        box-shadow: 0 6px 18px rgba(149, 180, 106, 0.32), 0 0 0 0 rgba(149, 180, 106, 0.4);
+      }
+      50% {
+        box-shadow: 0 8px 24px rgba(149, 180, 106, 0.44), 0 0 0 7px rgba(149, 180, 106, 0);
+      }
+    }
+
+    .btn-breathing {
+      animation: goldPulse 2.4s ease-in-out infinite;
+    }
+
+    /* ==================== 右側伴隨面板（賞析 / 線索） ==================== */
+    .side-drawer {
+      width: 100%;
+      max-width: 472px;
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.38s ease, transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @media (min-width: 900px) {
+      .side-drawer {
+        width: 344px;
+        max-width: 344px;
+      }
+    }
+
+    .side-drawer.is-open {
+      display: block;
+    }
+
+    .side-drawer.is-shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .drawer-card {
+      padding: 22px 20px;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px dashed var(--border-dashed);
+    }
+
+    .drawer-title {
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      color: var(--ink-primary);
+      margin: 0;
+    }
+
+    .drawer-header-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .drawer-meta {
+      font-size: 0.75rem;
+      color: var(--ink-subtle);
+      letter-spacing: 0.12em;
+    }
+
+    .drawer-close-btn {
+      border: 1px solid rgba(114, 140, 96, 0.32);
+      background: rgba(232, 238, 222, 0.78);
+      color: var(--ink-secondary);
+      border-radius: 9999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .drawer-close-btn:hover {
+      background: #fdfcf2;
+      color: var(--ink-primary);
+    }
+
+    .notes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 0.85rem;
+      line-height: 1.68;
+      color: var(--ink-body);
+    }
+
+    .note-couplet {
+      font-weight: 600;
+      color: var(--ink-primary);
+      margin: 0 0 3px;
+    }
+
+    .note-desc {
+      margin: 0;
+    }
+
+    .clue-dots-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .clue-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: rgba(114, 140, 96, 0.28);
+      transition: background-color 0.35s ease, transform 0.35s ease;
+    }
+
+    .clue-dot.active {
+      background: var(--spring-leaf);
+      transform: scale(1.15);
+    }
+
+    .clue-intro {
+      font-size: 0.85rem;
+      color: var(--ink-secondary);
+      line-height: 1.68;
+      margin: 0 0 14px;
+    }
+
+    .clue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .clue-item {
+      border: 1px solid rgba(128, 156, 98, 0.26);
+      background: rgba(242, 239, 214, 0.56);
+      border-radius: 10px;
+      padding: 12px 14px;
+      animation: fadeSlideIn 0.42s ease;
+    }
+
+    .clue-item-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--moss-deep);
+      margin: 0 0 4px;
+    }
+
+    .clue-item-tag.is-gold {
+      color: var(--sun-deep);
+    }
+
+    .clue-item-text {
+      font-size: 0.84rem;
+      line-height: 1.65;
+      color: var(--ink-body);
+      margin: 0;
+    }
+
+    .clue-actions {
+      padding-top: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* 水墨按鈕 */
+    .ink-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid rgba(114, 142, 92, 0.38);
+      background: rgba(252, 250, 238, 0.94);
+      color: var(--ink-primary);
+      font-size: 0.88rem;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      transition: background-color 0.25s ease, border-color 0.25s ease, transform 0.18s ease, box-shadow 0.25s ease;
+    }
+
+    .ink-btn.btn-full {
+      width: 100%;
+    }
+
+    .ink-btn.btn-lg {
+      padding: 12px 18px;
+      font-size: 0.94rem;
+    }
+
+    .ink-btn.btn-sm {
+      padding: 8px 18px;
+      font-size: 0.82rem;
+    }
+
+    .ink-btn:hover {
+      background: #fdfcf2;
+      border-color: rgba(114, 148, 82, 0.62);
+      box-shadow: 0 6px 16px rgba(48, 66, 38, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .ink-btn:active {
+      transform: translateY(0);
+    }
+
+    .ink-btn.primary {
+      background: linear-gradient(135deg, #648440 0%, #4d6b2e 100%);
+      color: #fcfaf0;
+      border-color: #4d6b2e;
+    }
+
+    .ink-btn.primary:hover {
+      background: linear-gradient(135deg, #709349 0%, #577835 100%);
+      box-shadow: 0 8px 20px rgba(77, 107, 46, 0.24);
+    }
+
+    .ink-btn.gold-accent {
+      background: linear-gradient(135deg, #87a65c 0%, #6d8c43 100%);
+      color: #fcfaf0;
+      border-color: #6d8c43;
+    }
+
+    .ink-btn.gold-accent:hover {
+      background: linear-gradient(135deg, #95b46a 0%, #78994c 100%);
+      box-shadow: 0 8px 20px rgba(120, 153, 76, 0.28);
+    }
+
+    .ink-btn:disabled {
+      opacity: 0.54;
+      cursor: default;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* 線索倒數冷卻中的按鈕樣式與柔和進度細線 */
+    .ink-btn.is-cooling {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ink-btn.is-cooling:disabled {
+      opacity: 0.76;
+    }
+
+    .ink-btn.is-cooling::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 2.5px;
+      width: var(--cd-pct, 0%);
+      background: linear-gradient(90deg, rgba(238, 230, 175, 0.88), rgba(252, 250, 238, 0.94));
+      transition: width 0.16s linear;
+      pointer-events: none;
+    }
+
+    /* ==================== 3. 雙線解開・專屬終頁 ==================== */
+    .finale-screen {
+      width: 100%;
+      max-width: 480px;
+      opacity: 0;
+      transform: translateY(14px) scale(0.98);
+      transition: opacity 0.65s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-screen.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .finale-card {
+      position: relative;
+      text-align: center;
+      background: rgba(252, 250, 238, 0.94);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      border: 1px solid rgba(149, 180, 106, 0.52);
+      border-radius: 14px;
+      padding: 34px 20px 28px;
+      box-shadow:
+        0 20px 50px rgba(96, 130, 62, 0.18),
+        inset 0 0 0 5px rgba(246, 241, 212, 0.85),
+        inset 0 0 0 6px rgba(149, 180, 106, 0.34);
+    }
+
+    @media (min-width: 480px) {
+      .finale-card {
+        padding: 42px 34px 34px;
+      }
+    }
+
+    .finale-kicker {
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      color: var(--moss-deep);
+      padding-left: 0.28em;
+      margin: 0 0 8px;
+    }
+
+    .finale-rule {
+      width: 40px;
+      height: 1px;
+      background: rgba(149, 180, 106, 0.52);
+      margin: 0 auto 28px;
+    }
+
+    .finale-couplet-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin: 24px 0;
+    }
+
+    .finale-line-1,
+    .finale-line-2 {
+      font-size: min(1.75rem, 6.4vw);
+      font-weight: 700;
+      letter-spacing: 0.28em;
+      padding-left: 0.28em;
+      white-space: nowrap;
+      margin: 0;
+    }
+
+    .finale-line-1 {
+      color: var(--moss-deep);
+    }
+
+    .finale-line-2 {
+      color: var(--sun-deep);
+    }
+
+    .finale-line-1,
+    .finale-line-2,
+    .finale-note {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .finale-screen.is-visible .finale-line-1 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.2s;
+    }
+
+    .finale-screen.is-visible .finale-line-2 {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.55s;
+    }
+
+    .finale-screen.is-visible .finale-note {
+      opacity: 1;
+      transform: translateY(0);
+      transition-delay: 0.95s;
+    }
+
+    .finale-note {
+      margin-top: 28px;
+      padding-top: 20px;
+      border-top: 1px dashed var(--border-dashed);
+    }
+
+    /* 結合 vw 上限與語意分句，避免在手機或放大字體下出現單字孤行 */
+    .finale-prose {
+      font-size: min(0.94rem, 3.9vw);
+      line-height: 1.95;
+      color: var(--ink-body);
+      margin: 0;
+    }
+
+    .prose-clause {
+      display: inline-block;
+    }
+
+    .finale-sig {
+      font-size: 0.78rem;
+      letter-spacing: 0.22em;
+      color: var(--ink-subtle);
+      padding-left: 0.22em;
+      margin: 16px 0 0;
+    }
+
+    .finale-actions {
+      margin-top: 26px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .finale-actions .ink-btn {
+      flex: 1;
+      white-space: nowrap;
+    }
+
+    /* 尊重系統減少動態偏好 */
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 背景水墨微塵 / 綻放星塵 / 暖金螢火畫布 -->
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- ==================== 1. 開場使用規則畫面 ==================== -->
+    <section id="intro-screen" class="intro-screen" aria-label="使用規則">
+      <div class="xuan-card intro-card">
+        <div class="intro-header">
+          <p class="intro-kicker">閱箋須知</p>
+          <h1 class="intro-title">使用規則</h1>
+          <div class="short-rule"></div>
+        </div>
+
+        <ol class="rules-list">
+          <li class="rule-item">
+            <span class="rule-badge">一</span>
+            <div>
+              <strong>細讀詩箋</strong>：這是一首七言律詩，可先欣賞山水意境，亦可點右側「賞析」閱覽白話譯註。
+            </div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-badge">二</span>
+            <div>
+              <strong>輕點詩字</strong>：字裡行間另藏玄機，可輕點或滑動詩中文字細細探尋；若得其真意，便會化色並伴隨琴韻。
+            </div>
+          </li>
+          <li class="rule-item">
+            <span class="rule-badge">三</span>
+            <div>
+              <strong>分段線索</strong>：若一時還沒發現，可打開右側「線索」書籤逐道拆閱提示，最後也能一字一字揭曉。
+            </div>
+          </li>
+        </ol>
+
+        <div class="intro-footer">
+          <button id="btn-enter-poem" type="button" class="ink-btn primary btn-full btn-lg">
+            展開詩箋
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. 主詩箋與右側書籤舞台 ==================== -->
+    <div id="stage-layout" class="stage-layout is-hidden">
+      <!-- 詩箋卡片 + 右側直式書籤 -->
+      <div class="poem-with-tabs">
+        <article id="poem-card" class="xuan-card poem-card" aria-label="春晴山居詩箋">
+          <!-- 標題與作者 -->
+          <header class="poem-header">
+            <h2 class="poem-title">春晴山居</h2>
+            <p class="poem-author font-kai">聞弦</p>
+            <div class="short-rule"></div>
+          </header>
+
+          <!-- 8x7 詩句矩陣與雙斜線 SVG -->
+          <div id="poem-grid-wrap" class="poem-grid-wrap">
+            <svg id="diagonal-svg" class="diagonal-svg" aria-hidden="true">
+              <line id="diag-line-1" class="diag-stroke diag-1" x1="0" y1="0" x2="0" y2="0" />
+              <line id="diag-line-2" class="diag-stroke diag-2" x1="0" y1="0" x2="0" y2="0" />
+            </svg>
+            <div id="poem-rows" class="poem-rows" role="grid" aria-label="春晴山居詩句"></div>
+          </div>
+
+          <!-- 互動進度提示 -->
+          <footer class="poem-footer">
+            <span id="progress-hint" class="progress-hint font-kai">輕點詩字，靜尋端倪</span>
+          </footer>
+
+          <!-- 揭曉聯句展示區（支援逐字浮現與自適應高度） -->
+          <div id="reveal-banner" class="reveal-banner">
+            <div class="reveal-banner-inner">
+              <div class="reveal-content">
+                <p id="reveal-text-1" class="reveal-line line-1 is-hidden" aria-live="polite"></p>
+                <p id="reveal-text-2" class="reveal-line line-2 is-hidden" aria-live="polite"></p>
+                <p id="reveal-epilogue" class="reveal-epilogue font-kai is-hidden">
+                  山光入句，心意自明。
+                </p>
+                <div id="reveal-next-wrap" class="reveal-next-wrap is-hidden">
+                  <button id="btn-go-finale" type="button" class="ink-btn gold-accent btn-sm btn-breathing">
+                    前往下一頁
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <!-- 右側五枚直式書籤頁籤 -->
+        <nav class="bookmark-rail" aria-label="詩箋功能書籤">
+          <button id="tab-poem" type="button" class="bookmark-tab is-active" aria-pressed="true">
+            詩箋
+          </button>
+          <button id="tab-notes" type="button" class="bookmark-tab" aria-pressed="false">
+            賞析
+          </button>
+          <button id="tab-clue" type="button" class="bookmark-tab" aria-pressed="false">
+            線索
+          </button>
+          <button id="tab-audio" type="button" class="bookmark-tab" aria-pressed="true" title="切換鋼琴音效">
+            <span id="audio-label">音律</span>
+          </button>
+          <button id="tab-reset" type="button" class="bookmark-tab tab-reset" title="清除標記與進度">
+            重置
+          </button>
+        </nav>
+      </div>
+
+      <!-- 伴隨展開面板（賞析 / 線索） -->
+      <aside id="side-drawer" class="side-drawer" aria-live="polite">
+        <!-- 白話賞析內容 -->
+        <div id="panel-notes" class="xuan-card drawer-card is-hidden">
+          <div class="drawer-header">
+            <h3 class="drawer-title">白話賞析</h3>
+            <div class="drawer-header-right">
+              <span class="drawer-meta">仄起・下平八庚</span>
+              <button type="button" class="drawer-close-btn" data-close-drawer>收合</button>
+            </div>
+          </div>
+
+          <div class="notes-list">
+            <div>
+              <p class="note-couplet">首聯｜古渡雲帆常羨范，春畦雨後綠芸平。</p>
+              <p class="note-desc font-kai">
+                在古渡口望著遠方雲帆，常羨慕范蠡泛舟歸隱的灑脫；春雨初停，田畦間長滿整齊翠綠的芸草（古時夾於書卷的香草）。
+              </p>
+            </div>
+            <div>
+              <p class="note-couplet">頷聯｜松窗靜對瑄生潤，竹閣煙牽願曉晴。</p>
+              <p class="note-desc font-kai">
+                在松窗邊靜看溫潤美玉（瑄）泛出柔光，竹樓外飄著雨後薄霧，心裡盼著清晨快點放晴。
+              </p>
+            </div>
+            <div>
+              <p class="note-couplet">頸聯｜乘興我攜藜杖穩，懷真手煮澗泉清。</p>
+              <p class="note-desc font-kai">
+                趁著好興致拄著輕便藜杖出門散步，懷著純真淡泊之心，親手舀來清澈的山澗泉水煮茶。
+              </p>
+            </div>
+            <div>
+              <p class="note-couplet">尾聯｜心同碧水塵氛遠，行處山光入句明。</p>
+              <p class="note-desc font-kai">
+                心境像碧水般澄澈遠離紛擾，一路所見的明媚山光，全都融進詩句裡變得清晰動人。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 分段線索與逐字揭曉內容 -->
+        <div id="panel-clue" class="xuan-card drawer-card is-hidden">
+          <div class="drawer-header">
+            <h3 class="drawer-title">分段線索</h3>
+            <div class="drawer-header-right">
+              <div class="clue-dots-row" aria-label="線索進度">
+                <span id="clue-dot-1" class="clue-dot"></span>
+                <span id="clue-dot-2" class="clue-dot"></span>
+                <span id="clue-dot-3" class="clue-dot"></span>
+              </div>
+              <button type="button" class="drawer-close-btn" data-close-drawer>收合</button>
+            </div>
+          </div>
+
+          <p id="clue-intro" class="clue-intro font-kai">
+            山水字句之間，似有餘音可尋。不妨先從詩中細讀輕點，若無頭緒，再依序拆閱線索。
+          </p>
+
+          <!-- 動態顯示已拆閱的分段線索 -->
+          <div id="clue-list" class="clue-list"></div>
+
+          <!-- 分段拆閱與逐字揭曉按鈕區 -->
+          <div class="clue-actions">
+            <button id="btn-next-clue" type="button" class="ink-btn primary btn-full">
+              拆閱第一道線索（1 / 3）
+            </button>
+            <button id="btn-reveal-step" type="button" class="ink-btn gold-accent btn-full is-hidden">
+              一字一字揭曉（第一重）
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- ==================== 3. 雙線解開後的專屬終頁 ==================== -->
+    <section id="finale-screen" class="finale-screen is-hidden" aria-label="心意揭曉終頁">
+      <div class="finale-card">
+        <p class="finale-kicker">山光入句・心意自明</p>
+        <div class="finale-rule"></div>
+
+        <div class="finale-couplet-wrap">
+          <p class="finale-line-1">范芸瑄牽我真心</p>
+          <p class="finale-line-2">平生願攜手同行</p>
+        </div>
+
+        <div class="finale-note">
+          <p class="finale-prose font-kai">
+            <span class="prose-clause">五十六字山水雲煙，</span><br />
+            <span class="prose-clause">藏在斜徑裡的，</span><span class="prose-clause">其實就是這兩句話。</span>
+          </p>
+
+          <p class="finale-sig font-kai">聞弦</p>
+
+          <div class="finale-actions">
+            <button id="btn-finale-back" type="button" class="ink-btn">回看詩箋</button>
+            <button id="btn-finale-reset" type="button" class="ink-btn">重歸水墨</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* ==================== 詩句與雙重斜藏座標定義 ==================== */
+      const POEM_LINES = [
+        { chars: '古渡雲帆常羨范', punct: '，' },
+        { chars: '春畦雨後綠芸平', punct: '。' },
+        { chars: '松窗靜對瑄生潤', punct: '，' },
+        { chars: '竹閣煙牽願曉晴', punct: '。' },
+        { chars: '乘興我攜藜杖穩', punct: '，' },
+        { chars: '懷真手煮澗泉清', punct: '。' },
+        { chars: '心同碧水塵氛遠', punct: '，' },
+        { chars: '行處山光入句明', punct: '。' }
+      ];
+
+      // 斜線一（右上往左下）：范芸瑄牽我真心
+      const DIAG_1 = [
+        [0, 6], [1, 5], [2, 4], [3, 3], [4, 2], [5, 1], [6, 0]
+      ];
+      const DIAG_1_TEXT = '范芸瑄牽我真心';
+
+      // 斜線二（緊鄰平行、右上往左下）：平生願攜手同行
+      const DIAG_2 = [
+        [1, 6], [2, 5], [3, 4], [4, 3], [5, 2], [6, 1], [7, 0]
+      ];
+      const DIAG_2_TEXT = '平生願攜手同行';
+
+      // 三階段分段提示文案（採循序漸進、含蓄不點破原字的寫法）
+      const CLUE_STAGES = [
+        {
+          tag: '線索一｜換向',
+          text: '尋常讀詩橫行而過，藏頭亦只在句首；若換一種目光游走於字陣之中，或能窺見別樣紋理。',
+          accent: 'moss'
+        },
+        {
+          tag: '線索二｜循跡',
+          text: '山路本多斜徑，試從右上高處落眼，順勢往左下細尋，字句便會悄然相連。',
+          accent: 'moss'
+        },
+        {
+          tag: '線索三｜餘韻',
+          text: '那道斜徑並不孤單，緊鄰其側，尚有另一縷並行的微光相隨，靜待成雙。',
+          accent: 'gold'
+        }
+      ];
+
+      const d1KeySet = new Set(DIAG_1.map(([r, c]) => `${r}-${c}`));
+      const d2KeySet = new Set(DIAG_2.map(([r, c]) => `${r}-${c}`));
+
+      /* ==================== 全詩 56 字和諧 C 大調五聲音高配置（音域自然重疊、不破梗） ==================== */
+      function midiToFreq(midi) {
+        return 440 * Math.pow(2, (midi - 69) / 12);
+      }
+
+      // 兩條暗線維持溫潤流暢的五聲上行，且與周圍詩字音域重疊、允許跨區重複音
+      const DIAG_1_MIDIS = [72, 74, 76, 79, 81, 84, 86]; // C5 D5 E5 G5 A5 C6 D6
+      const DIAG_2_MIDIS = [67, 69, 72, 74, 76, 79, 81]; // G4 A4 C5 D5 E5 G5 A5
+      const AMBIENT_PENTATONIC_MIDIS = [60, 62, 64, 67, 69, 72, 74, 76, 79, 81, 84];
+
+      const CELL_FREQ_MAP = new Map();
+      (function buildHarmoniousPitchMap() {
+        const gridMidi = Array.from({ length: 8 }, () => Array(7).fill(0));
+
+        DIAG_1.forEach(([r, c], i) => {
+          gridMidi[r][c] = DIAG_1_MIDIS[i];
+        });
+        DIAG_2.forEach(([r, c], i) => {
+          gridMidi[r][c] = DIAG_2_MIDIS[i];
+        });
+
+        // 其餘 42 字均勻分布於同一五聲音階，相鄰字不重音，滑動自然悅耳
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 7; c++) {
+            if (gridMidi[r][c]) continue;
+            const forbidden = new Set();
+            if (r > 0 && gridMidi[r - 1][c]) forbidden.add(gridMidi[r - 1][c]);
+            if (c > 0 && gridMidi[r][c - 1]) forbidden.add(gridMidi[r][c - 1]);
+            if (r > 0 && c < 6 && gridMidi[r - 1][c + 1]) forbidden.add(gridMidi[r - 1][c + 1]);
+            if (r < 7 && c > 0 && gridMidi[r + 1][c - 1]) forbidden.add(gridMidi[r + 1][c - 1]);
+
+            const baseIdx = (r * 3 + c * 2 + 1) % AMBIENT_PENTATONIC_MIDIS.length;
+            let chosen = AMBIENT_PENTATONIC_MIDIS[baseIdx];
+            for (let offset = 0; offset < AMBIENT_PENTATONIC_MIDIS.length; offset++) {
+              const cand = AMBIENT_PENTATONIC_MIDIS[(baseIdx + offset) % AMBIENT_PENTATONIC_MIDIS.length];
+              if (!forbidden.has(cand)) {
+                chosen = cand;
+                break;
+              }
+            }
+            gridMidi[r][c] = chosen;
+          }
+        }
+
+        for (let r = 0; r < 8; r++) {
+          for (let c = 0; c < 7; c++) {
+            CELL_FREQ_MAP.set(`${r}-${c}`, midiToFreq(gridMidi[r][c]));
+          }
+        }
+      })();
+
+      const PENTATONIC_D1 = DIAG_1_MIDIS.map(midiToFreq);
+      const PENTATONIC_D2 = DIAG_2_MIDIS.map(midiToFreq);
+
+      /* ==================== 互動常數與狀態管理 ==================== */
+      // 停手超過此時間（毫秒），未成句的淡青亮字自動淡回
+      const TEMP_LIT_TIMEOUT = 4000;
+      // 未成句前一次同時最多可點亮 12 個字，超過立即平滑淡回
+      const MAX_TEMP_LIT = 12;
+      // 整句七字波浪化色時，每字之間的流光間隔（毫秒）
+      const BLOOM_STEP_MS = 130;
+      // 線索每一步（包含第一步）需靜候的倒數時間（毫秒）
+      const CLUE_COOLDOWN_MS = 10000;
+
+      const state = {
+        foundD1: new Set(),
+        foundD2: new Set(),
+        tempLit: new Set(),
+        tempLitOrder: [],
+        tempLitTimer: null,
+        revealedD1: false,
+        revealedD2: false,
+        shownBannerD1: 0,
+        shownBannerD2: 0,
+        hintStage: 0,
+        clueCooldownStarted: false,
+        clueUnlockAt: 0,
+        clueCooldownTimer: null,
+        isRevealing: false,
+        revealTimers: [],
+        bloomTimers: [],
+        diagDir: { 1: 1, 2: 1 },
+        inFinaleScreen: false,
+        activeTab: 'poem',
+        muted: false,
+        hasEnteredPoem: false,
+        isSwiping: false,
+        swipedKeys: new Set()
+      };
+
+      /* ==================== DOM 參照 ==================== */
+      const introScreen = document.getElementById('intro-screen');
+      const btnEnterPoem = document.getElementById('btn-enter-poem');
+      const stageLayout = document.getElementById('stage-layout');
+      const poemCard = document.getElementById('poem-card');
+      const poemGridWrap = document.getElementById('poem-grid-wrap');
+      const poemRowsEl = document.getElementById('poem-rows');
+      const diagLine1 = document.getElementById('diag-line-1');
+      const diagLine2 = document.getElementById('diag-line-2');
+      const progressHint = document.getElementById('progress-hint');
+
+      const revealBanner = document.getElementById('reveal-banner');
+      const revealText1 = document.getElementById('reveal-text-1');
+      const revealText2 = document.getElementById('reveal-text-2');
+      const revealEpilogue = document.getElementById('reveal-epilogue');
+      const revealNextWrap = document.getElementById('reveal-next-wrap');
+      const btnGoFinale = document.getElementById('btn-go-finale');
+
+      const tabPoem = document.getElementById('tab-poem');
+      const tabNotes = document.getElementById('tab-notes');
+      const tabClue = document.getElementById('tab-clue');
+      const tabAudio = document.getElementById('tab-audio');
+      const tabReset = document.getElementById('tab-reset');
+      const audioLabel = document.getElementById('audio-label');
+
+      const sideDrawer = document.getElementById('side-drawer');
+      const panelNotes = document.getElementById('panel-notes');
+      const panelClue = document.getElementById('panel-clue');
+      const clueList = document.getElementById('clue-list');
+      const clueDots = [
+        document.getElementById('clue-dot-1'),
+        document.getElementById('clue-dot-2'),
+        document.getElementById('clue-dot-3')
+      ];
+      const btnNextClue = document.getElementById('btn-next-clue');
+      const btnRevealStep = document.getElementById('btn-reveal-step');
+
+      const finaleScreen = document.getElementById('finale-screen');
+      const btnFinaleBack = document.getElementById('btn-finale-back');
+      const btnFinaleReset = document.getElementById('btn-finale-reset');
+
+      const cellMap = new Map();
+      const punctEls = [];
+
+      /* ==================== 真實平台鋼琴實錄採樣引擎（Salamander Grand Piano + 物理合成備援） ==================== */
+      const SALAMANDER_BASE = 'https://tonejs.github.io/audio/salamander/';
+      const SALAMANDER_SAMPLES = [
+        { name: 'C3', midi: 48 },
+        { name: 'Ds3', midi: 51 },
+        { name: 'Fs3', midi: 54 },
+        { name: 'A3', midi: 57 },
+        { name: 'C4', midi: 60 },
+        { name: 'Ds4', midi: 63 },
+        { name: 'Fs4', midi: 66 },
+        { name: 'A4', midi: 69 },
+        { name: 'C5', midi: 72 },
+        { name: 'Ds5', midi: 75 },
+        { name: 'Fs5', midi: 78 },
+        { name: 'A5', midi: 81 },
+        { name: 'C6', midi: 84 },
+        { name: 'Ds6', midi: 87 },
+        { name: 'Fs6', midi: 90 },
+        { name: 'A6', midi: 93 }
+      ];
+
+      let audioCtx = null;
+      let masterBus = null;
+      let isFlushingRawBuffers = false;
+      const rawSampleBuffers = new Map();
+      const decodedSamples = new Map();
+      const decodingPromises = new Map();
+      let preloadStarted = false;
+
+      function ensureAudioContext(shouldResume = true, flushPending = true) {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            audioCtx = new AudioContextClass();
+
+            // 溫暖的總線動態壓縮器，避免多音重疊爆音
+            const compressor = audioCtx.createDynamicsCompressor();
+            compressor.threshold.value = -14;
+            compressor.knee.value = 18;
+            compressor.ratio.value = 3;
+            compressor.attack.value = 0.008;
+            compressor.release.value = 0.22;
+
+            masterBus = audioCtx.createGain();
+            masterBus.gain.value = 0.92;
+            masterBus.connect(compressor);
+            compressor.connect(audioCtx.destination);
+          }
+
+          if (shouldResume && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(() => {});
+          }
+
+          // 安全防遞迴：批次解碼先前已下載的原始鋼琴音訊
+          if (flushPending && !isFlushingRawBuffers && rawSampleBuffers.size > 0) {
+            isFlushingRawBuffers = true;
+            try {
+              SALAMANDER_SAMPLES.forEach((meta) => {
+                if (
+                  rawSampleBuffers.has(meta.name) &&
+                  !decodedSamples.has(meta.name) &&
+                  !decodingPromises.has(meta.name)
+                ) {
+                  decodeSampleBuffer(meta);
+                }
+              });
+            } finally {
+              isFlushingRawBuffers = false;
+            }
+          }
+        } catch (err) {
+          return null;
+        }
+        return audioCtx;
+      }
+
+      function decodeAudioBufferCompat(ctx, arrayBuffer) {
+        return new Promise((resolve, reject) => {
+          try {
+            const result = ctx.decodeAudioData(arrayBuffer, resolve, reject);
+            if (result && typeof result.then === 'function') {
+              result.then(resolve, reject);
+            }
+          } catch (err) {
+            reject(err);
+          }
+        });
+      }
+
+      function decodeSampleBuffer(meta) {
+        if (decodedSamples.has(meta.name)) {
+          return Promise.resolve(decodedSamples.get(meta.name));
+        }
+        if (decodingPromises.has(meta.name)) {
+          return decodingPromises.get(meta.name);
+        }
+
+        const raw = rawSampleBuffers.get(meta.name);
+        if (!raw) return Promise.resolve(null);
+
+        // 關鍵：flushPending 傳 false，避免與 ensureAudioContext 互遞迴
+        const ctx = ensureAudioContext(false, false);
+        if (!ctx) return Promise.resolve(null);
+
+        const task = decodeAudioBufferCompat(ctx, raw.slice(0))
+          .then((audioBuffer) => {
+            decodedSamples.set(meta.name, audioBuffer);
+            return audioBuffer;
+          })
+          .catch(() => null)
+          .finally(() => {
+            decodingPromises.delete(meta.name);
+          });
+
+        decodingPromises.set(meta.name, task);
+        return task;
+      }
+
+      function preloadSalamanderSamples() {
+        if (preloadStarted) return;
+        preloadStarted = true;
+
+        // 優先預載中音域核心音（C4、Fs4、C5、Fs5），讓展開詩箋即享真實平台鋼琴聲
+        const priorityOrder = [
+          'C4', 'Fs4', 'C5', 'A4', 'Ds4', 'Ds5', 'Fs5', 'A5', 'C6', 'Ds6',
+          'A3', 'C3', 'Fs3', 'Ds3', 'Fs6', 'A6'
+        ];
+        const orderedMeta = priorityOrder
+          .map((name) => SALAMANDER_SAMPLES.find((m) => m.name === name))
+          .filter(Boolean);
+
+        orderedMeta.forEach((meta) => {
+          fetch(`${SALAMANDER_BASE}${meta.name}.mp3`, { mode: 'cors' })
+            .then((res) => (res.ok ? res.arrayBuffer() : null))
+            .then((buf) => {
+              if (!buf) return;
+              rawSampleBuffers.set(meta.name, buf);
+              if (audioCtx) {
+                decodeSampleBuffer(meta);
+              }
+            })
+            .catch(() => {
+              // 離線或網路受限時靜默退回內建合成音色
+            });
+        });
+      }
+
+      function findNearestDecodedSample(targetMidi) {
+        let bestMeta = null;
+        let bestDist = Infinity;
+        for (let i = 0; i < SALAMANDER_SAMPLES.length; i++) {
+          const meta = SALAMANDER_SAMPLES[i];
+          if (!decodedSamples.has(meta.name)) continue;
+          const dist = Math.abs(targetMidi - meta.midi);
+          if (dist < bestDist) {
+            bestDist = dist;
+            bestMeta = meta;
+          }
+        }
+        return bestMeta ? { meta: bestMeta, buffer: decodedSamples.get(bestMeta.name) } : null;
+      }
+
+      // 物理合成備援鋼琴（離線或採樣尚未就緒時使用）
+      function playSynthPianoFallback(ctx, freq, duration, volume, startAt, warm) {
+        const noteGain = ctx.createGain();
+        noteGain.gain.setValueAtTime(0.0001, startAt);
+        noteGain.gain.linearRampToValueAtTime(volume * 1.15, startAt + 0.008);
+        noteGain.gain.exponentialRampToValueAtTime(volume * 0.42, startAt + 0.28);
+        noteGain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+        const bodyFilter = ctx.createBiquadFilter();
+        bodyFilter.type = 'lowpass';
+        bodyFilter.frequency.setValueAtTime(warm ? Math.min(freq * 4.2, 3200) : Math.min(freq * 5.8, 4600), startAt);
+        bodyFilter.frequency.exponentialRampToValueAtTime(Math.max(freq * 1.35, 380), startAt + duration * 0.78);
+
+        const partials = [
+          { ratio: 1, gain: 0.62, detune: -1.4 },
+          { ratio: 1, gain: 0.56, detune: 1.4 },
+          { ratio: 2.0012, gain: 0.24, detune: 0 },
+          { ratio: 3.0038, gain: 0.1, detune: 0 }
+        ];
+
+        partials.forEach((p) => {
+          const osc = ctx.createOscillator();
+          const pGain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq * p.ratio, startAt);
+          if (p.detune) osc.detune.setValueAtTime(p.detune, startAt);
+          pGain.gain.setValueAtTime(p.gain, startAt);
+          osc.connect(pGain);
+          pGain.connect(bodyFilter);
+          osc.start(startAt);
+          osc.stop(startAt + duration + 0.06);
+        });
+
+        bodyFilter.connect(noteGain);
+        noteGain.connect(masterBus || ctx.destination);
+      }
+
+      function playPianoNote(freq, duration = 1.65, volume = 0.06, delay = 0, warm = false) {
+        if (state.muted || !freq) return;
+        try {
+          const ctx = ensureAudioContext(true, true);
+          if (!ctx) return;
+
+          const startAt = ctx.currentTime + delay;
+          const targetMidi = 69 + 12 * Math.log2(freq / 440);
+          const nearest = findNearestDecodedSample(targetMidi);
+
+          if (nearest) {
+            const src = ctx.createBufferSource();
+            src.buffer = nearest.buffer;
+            src.playbackRate.value = Math.pow(2, (targetMidi - nearest.meta.midi) / 12);
+
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(warm ? 2900 : 4800, startAt);
+
+            const gain = ctx.createGain();
+            // 真實採樣電平較柔和，依觸鍵音量微調放大倍率
+            const peak = Math.min(0.62, volume * 6.8);
+            gain.gain.setValueAtTime(0.0001, startAt);
+            gain.gain.linearRampToValueAtTime(peak, startAt + 0.006);
+            gain.gain.setValueAtTime(peak, startAt + Math.max(0.08, duration * 0.62));
+            gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
+
+            src.connect(filter);
+            filter.connect(gain);
+            gain.connect(masterBus || ctx.destination);
+
+            src.start(startAt);
+            src.stop(startAt + duration + 0.08);
+          } else {
+            playSynthPianoFallback(ctx, freq, duration, volume, startAt, warm);
+          }
+        } catch (err) {
+          // 靜默處理音訊例外以確保互動流暢
+        }
+      }
+
+      // 展開詩箋：優先等待核心實錄採樣解碼完成，以真實平台鋼琴柔美迎賓
+      async function playEnterPoemPiano() {
+        if (state.muted) return;
+        try {
+          const ctx = ensureAudioContext(true, true);
+          if (!ctx) return;
+          if (ctx.state === 'suspended') {
+            await Promise.race([
+              ctx.resume(),
+              new Promise((resolve) => setTimeout(resolve, 180))
+            ]);
+          }
+
+          const coreMetas = ['C4', 'Fs4', 'C5']
+            .map((n) => SALAMANDER_SAMPLES.find((m) => m.name === n))
+            .filter(Boolean);
+          const waitTasks = coreMetas
+            .filter((m) => rawSampleBuffers.has(m.name) && !decodedSamples.has(m.name))
+            .map((m) => decodeSampleBuffer(m));
+
+          if (waitTasks.length > 0) {
+            await Promise.race([
+              Promise.all(waitTasks),
+              new Promise((resolve) => setTimeout(resolve, 360))
+            ]);
+          }
+
+          playPianoNote(midiToFreq(60), 2.1, 0.048, 0, true);     // C4
+          playPianoNote(midiToFreq(67), 2.2, 0.046, 0.16, true);  // G4
+          playPianoNote(midiToFreq(72), 2.5, 0.046, 0.32, false); // C5
+        } catch (err) {
+          // 略過音訊異常
+        }
+      }
+
+      // 拆閱三道線索的和諧 C 大調進行
+      function playClueChord(stage) {
+        if (stage === 1) {
+          // 線索一：溫潤純五度 C4 - G4
+          playPianoNote(midiToFreq(60), 1.8, 0.042, 0, true);
+          playPianoNote(midiToFreq(67), 2.0, 0.04, 0.12, true);
+        } else if (stage === 2) {
+          // 線索二：輕巧呼應 E4 - C5
+          playPianoNote(midiToFreq(64), 1.8, 0.042, 0, true);
+          playPianoNote(midiToFreq(72), 2.1, 0.042, 0.12, false);
+        } else {
+          // 線索三：圓融大三和弦 G4 - C5 - E5
+          playPianoNote(midiToFreq(67), 1.9, 0.04, 0, true);
+          playPianoNote(midiToFreq(72), 2.0, 0.04, 0.11, true);
+          playPianoNote(midiToFreq(76), 2.3, 0.042, 0.22, false);
+        }
+      }
+
+      // 整句七字成串或雙線全解的柔和 C 大調鋼琴琶音
+      function playRevealArpeggio(bothComplete, lineNum) {
+        const midis = bothComplete
+          ? [60, 67, 72, 76, 79, 84] // C4 G4 C5 E5 G5 C6
+          : lineNum === 1
+            ? [67, 72, 76, 79]       // G4 C5 E5 G5
+            : [64, 67, 72, 76];      // E4 G4 C5 E5
+
+        midis.forEach((m, idx) => {
+          playPianoNote(
+            midiToFreq(m),
+            bothComplete ? 2.6 : 2.1,
+            bothComplete ? 0.045 : 0.042,
+            idx * 0.165,
+            idx < 2
+          );
+        });
+      }
+
+      /* ==================== 建立 8x7 詩句矩陣 ==================== */
+      function buildPoemGrid() {
+        poemRowsEl.innerHTML = '';
+        cellMap.clear();
+        punctEls.length = 0;
+
+        POEM_LINES.forEach((line, r) => {
+          const rowEl = document.createElement('div');
+          rowEl.className = 'poem-row';
+          rowEl.setAttribute('role', 'row');
+
+          Array.from(line.chars).forEach((ch, c) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'char-cell';
+            btn.textContent = ch;
+            btn.dataset.row = String(r);
+            btn.dataset.col = String(c);
+            btn.setAttribute('aria-label', `第${r + 1}句第${c + 1}字 ${ch}`);
+
+            // 支援鍵盤操作（滑鼠與觸控交由 Pointer Events 處理以支援斜滑連筆）
+            btn.addEventListener('click', (e) => {
+              if (e.detail === 0) {
+                handleCharActivate(r, c, false);
+              }
+            });
+
+            rowEl.appendChild(btn);
+            cellMap.set(`${r}-${c}`, btn);
+          });
+
+          const punctEl = document.createElement('span');
+          punctEl.className = 'char-punct';
+          punctEl.textContent = line.punct;
+          punctEl.setAttribute('aria-hidden', 'true');
+          rowEl.appendChild(punctEl);
+          punctEls.push(punctEl);
+
+          poemRowsEl.appendChild(rowEl);
+        });
+      }
+
+      /* ==================== 滑動連筆、全字點亮與整句七字成串判定 ==================== */
+      function getCellFromPoint(clientX, clientY) {
+        const el = document.elementFromPoint(clientX, clientY);
+        if (!el) return null;
+        return el.closest ? el.closest('.char-cell') : null;
+      }
+
+      function clearTempLit() {
+        if (state.tempLitTimer) {
+          clearTimeout(state.tempLitTimer);
+          state.tempLitTimer = null;
+        }
+        state.tempLit.clear();
+        state.tempLitOrder = [];
+      }
+
+      function scheduleTempLitFade() {
+        if (state.tempLitTimer) {
+          clearTimeout(state.tempLitTimer);
+        }
+        state.tempLitTimer = setTimeout(() => {
+          state.tempLitTimer = null;
+          state.tempLit.clear();
+          state.tempLitOrder = [];
+          renderState();
+        }, TEMP_LIT_TIMEOUT);
+      }
+
+      // 判斷玩家最後點擊／滑過該條斜線的方向（1：右上往左下，-1：左下往右上）
+      function inferStrokeDirection(coords) {
+        const firstKey = `${coords[0][0]}-${coords[0][1]}`;
+        const lastKey = `${coords[coords.length - 1][0]}-${coords[coords.length - 1][1]}`;
+        const firstPos = state.tempLitOrder.lastIndexOf(firstKey);
+        const lastPos = state.tempLitOrder.lastIndexOf(lastKey);
+        if (firstPos !== -1 && lastPos !== -1 && lastPos < firstPos) {
+          return -1;
+        }
+        return 1;
+      }
+
+      // 檢查是否湊滿其中一條 7 字暗線，並防止無差別亂點全盤（雜訊字上限控管）
+      function checkCompletedDiagonal() {
+        const candidates = [
+          { num: 1, coords: DIAG_1, keySet: d1KeySet, revealed: state.revealedD1, otherSet: d2KeySet },
+          { num: 2, coords: DIAG_2, keySet: d2KeySet, revealed: state.revealedD2, otherSet: d1KeySet }
+        ];
+
+        for (let i = 0; i < candidates.length; i++) {
+          const cand = candidates[i];
+          if (cand.revealed) continue;
+
+          const allSevenLit = cand.coords.every(([r, c]) => state.tempLit.has(`${r}-${c}`));
+          if (!allSevenLit) continue;
+
+          // 統計與兩條暗線都無關的雜訊亮字數，避免亂塗誤解
+          let noiseCount = 0;
+          state.tempLit.forEach((k) => {
+            if (!d1KeySet.has(k) && !d2KeySet.has(k)) {
+              noiseCount += 1;
+            }
+          });
+          if (noiseCount > 3) continue;
+
+          const dir = inferStrokeDirection(cand.coords);
+
+          // 若另一條暗線也已同時點亮 3 字以上（例如雙線交替點亮），保留其亮字方便順手接完
+          const preservedOther = [];
+          state.tempLitOrder.forEach((k) => {
+            if (cand.otherSet.has(k) && !preservedOther.includes(k)) {
+              preservedOther.push(k);
+            }
+          });
+
+          clearTempLit();
+          if (preservedOther.length >= 3) {
+            preservedOther.forEach((k) => {
+              state.tempLit.add(k);
+              state.tempLitOrder.push(k);
+            });
+            scheduleTempLitFade();
+          }
+
+          cand.coords.forEach(([r, c]) => {
+            if (cand.num === 1) {
+              state.foundD1.add(`${r}-${c}`);
+            } else {
+              state.foundD2.add(`${r}-${c}`);
+            }
+          });
+
+          finalizeDiagonal(cand.num, true, dir);
+          return true;
+        }
+        return false;
+      }
+
+      function handleCharActivate(r, c, isSwipeMove) {
+        if (state.isRevealing) return;
+        const key = `${r}-${c}`;
+        const cell = cellMap.get(key);
+        if (!cell) return;
+
+        const freq = CELL_FREQ_MAP.get(key) || midiToFreq(72);
+        const alreadyLocked =
+          (d1KeySet.has(key) && state.revealedD1) ||
+          (d2KeySet.has(key) && state.revealedD2);
+
+        triggerCellPop(cell);
+        playPianoNote(freq, isSwipeMove ? 1.5 : 1.75, isSwipeMove ? 0.044 : 0.052, 0, false);
+
+        if (alreadyLocked) {
+          triggerRipple(cell, 'ink-ripple');
+          return;
+        }
+
+        // 尚未解鎖的字皆點亮為一致的淡青圓底（不提前破梗）
+        if (state.tempLit.has(key)) {
+          if (!isSwipeMove) {
+            // 單點已亮起的字可取消，方便微調
+            state.tempLit.delete(key);
+            state.tempLitOrder = state.tempLitOrder.filter((k) => k !== key);
+            if (state.tempLit.size === 0) {
+              clearTempLit();
+            } else {
+              scheduleTempLitFade();
+            }
+            renderState();
+          }
+          return;
+        }
+
+        state.tempLit.add(key);
+        state.tempLitOrder.push(key);
+        triggerRipple(cell, 'ink-ripple');
+
+        // 先檢查是否剛好湊滿整句 7 字
+        if (checkCompletedDiagonal()) {
+          return;
+        }
+
+        // 若一次同時點亮超過 12 字仍未成句，立即清除淡回
+        if (state.tempLit.size > MAX_TEMP_LIT) {
+          clearTempLit();
+          renderState();
+          return;
+        }
+
+        scheduleTempLitFade();
+        renderState();
+      }
+
+      poemRowsEl.addEventListener('pointerdown', (e) => {
+        if (e.button && e.button !== 0) return;
+        const cell = e.target.closest ? e.target.closest('.char-cell') : null;
+        if (!cell) return;
+
+        ensureAudioContext(true, true);
+        state.isSwiping = true;
+        state.swipedKeys.clear();
+
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        const key = `${r}-${c}`;
+        state.swipedKeys.add(key);
+        handleCharActivate(r, c, false);
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!state.isSwiping || state.isRevealing) return;
+        const cell = getCellFromPoint(e.clientX, e.clientY);
+        if (!cell) return;
+
+        // 圓形中央判定，斜向滑動時不易誤觸鄰近非目標字
+        const rect = cell.getBoundingClientRect();
+        const dx = e.clientX - (rect.left + rect.width / 2);
+        const dy = e.clientY - (rect.top + rect.height / 2);
+        const maxRadius = Math.min(rect.width, rect.height) * 0.4;
+        if (Math.hypot(dx, dy) > maxRadius) return;
+
+        const r = Number(cell.dataset.row);
+        const c = Number(cell.dataset.col);
+        const key = `${r}-${c}`;
+        if (state.swipedKeys.has(key)) return;
+
+        state.swipedKeys.add(key);
+        handleCharActivate(r, c, true);
+      });
+
+      function endSwipe() {
+        if (!state.isSwiping) return;
+        state.isSwiping = false;
+        state.swipedKeys.clear();
+      }
+
+      window.addEventListener('pointerup', endSwipe);
+      window.addEventListener('pointercancel', endSwipe);
+
+      /* ==================== 計算與更新 SVG 斜線位置（依筆勢方向繪製） ==================== */
+      function updateSingleLine(lineEl, coords, isShown, dir = 1) {
+        const startCoord = dir === -1 ? coords[coords.length - 1] : coords[0];
+        const endCoord = dir === -1 ? coords[0] : coords[coords.length - 1];
+        const startCell = cellMap.get(`${startCoord[0]}-${startCoord[1]}`);
+        const endCell = cellMap.get(`${endCoord[0]}-${endCoord[1]}`);
+        if (!startCell || !endCell) return;
+
+        const wrapRect = poemGridWrap.getBoundingClientRect();
+        if (wrapRect.width === 0 || wrapRect.height === 0) return;
+
+        const sRect = startCell.getBoundingClientRect();
+        const eRect = endCell.getBoundingClientRect();
+
+        const x1 = sRect.left - wrapRect.left + sRect.width / 2;
+        const y1 = sRect.top - wrapRect.top + sRect.height / 2;
+        const x2 = eRect.left - wrapRect.left + eRect.width / 2;
+        const y2 = eRect.top - wrapRect.top + eRect.height / 2;
+
+        const len = Math.hypot(x2 - x1, y2 - y1);
+        lineEl.setAttribute('x1', x1.toFixed(1));
+        lineEl.setAttribute('y1', y1.toFixed(1));
+        lineEl.setAttribute('x2', x2.toFixed(1));
+        lineEl.setAttribute('y2', y2.toFixed(1));
+        lineEl.style.strokeDasharray = `${len.toFixed(1)}`;
+
+        if (isShown) {
+          lineEl.style.strokeDashoffset = '0';
+          lineEl.classList.add('is-drawn');
+        } else {
+          lineEl.style.strokeDashoffset = `${len.toFixed(1)}`;
+          lineEl.classList.remove('is-drawn');
+        }
+      }
+
+      function updateDiagonalLines() {
+        updateSingleLine(diagLine1, DIAG_1, state.revealedD1, state.diagDir[1]);
+        updateSingleLine(diagLine2, DIAG_2, state.revealedD2, state.diagDir[2]);
+      }
+
+      function syncLinesAfterTransition() {
+        requestAnimationFrame(() => {
+          updateDiagonalLines();
+          setTimeout(updateDiagonalLines, 260);
+          setTimeout(updateDiagonalLines, 520);
+        });
+      }
+
+      /* ==================== 計時器清理與流光綻放動畫 ==================== */
+      function clearRevealTimers() {
+        state.revealTimers.forEach((id) => clearTimeout(id));
+        state.revealTimers = [];
+        state.isRevealing = false;
+      }
+
+      function clearBloomTimers() {
+        state.bloomTimers.forEach((id) => clearTimeout(id));
+        state.bloomTimers = [];
+      }
+
+      function triggerCellPop(cell) {
+        if (!cell) return;
+        cell.classList.remove('char-pop');
+        void cell.offsetWidth;
+        cell.classList.add('char-pop');
+      }
+
+      function triggerRipple(cell, className = 'ink-ripple') {
+        if (!cell) return;
+        cell.classList.remove('ink-ripple', 'clue-ripple', 'clue-ripple-gold');
+        void cell.offsetWidth;
+        cell.classList.add(className);
+      }
+
+      function triggerLineBloomEffect(num, dir = 1) {
+        const coords = num === 1 ? DIAG_1 : DIAG_2;
+        const ordered = dir === -1 ? [...coords].reverse() : coords;
+        const bloomClass = num === 1 ? 'bloom-d1' : 'bloom-d2';
+        const revealEl = num === 1 ? revealText1 : revealText2;
+
+        // 聯句柔和舒展浮現
+        revealEl.classList.remove('is-blooming');
+        void revealEl.offsetWidth;
+        revealEl.classList.add('is-blooming');
+
+        ordered.forEach(([r, c], idx) => {
+          const cell = cellMap.get(`${r}-${c}`);
+          if (!cell) return;
+
+          cell.classList.remove('bloom-d1', 'bloom-d2');
+          cell.style.setProperty('--bloom-delay', `${idx * BLOOM_STEP_MS}ms`);
+          void cell.offsetWidth;
+          cell.classList.add(bloomClass);
+
+          const sparkTimer = setTimeout(() => {
+            const rect = cell.getBoundingClientRect();
+            ambientParticles.spawnSparks(
+              rect.left + rect.width / 2,
+              rect.top + rect.height / 2,
+              num
+            );
+          }, idx * BLOOM_STEP_MS + 90);
+          state.bloomTimers.push(sparkTimer);
+        });
+
+        const cleanupTimer = setTimeout(() => {
+          coords.forEach(([r, c]) => {
+            const cell = cellMap.get(`${r}-${c}`);
+            if (cell) {
+              cell.classList.remove('bloom-d1', 'bloom-d2');
+              cell.style.removeProperty('--bloom-delay');
+            }
+          });
+        }, coords.length * BLOOM_STEP_MS + 1600);
+        state.bloomTimers.push(cleanupTimer);
+      }
+
+      /* ==================== 完成單條斜線的統一收尾（不自動跳頁，保留給讀者細品） ==================== */
+      function finalizeDiagonal(num, playBloom = false, dir = 1) {
+        state.diagDir[num] = dir;
+        if (num === 1) {
+          state.revealedD1 = true;
+          state.shownBannerD1 = DIAG_1.length;
+        } else {
+          state.revealedD2 = true;
+          state.shownBannerD2 = DIAG_2.length;
+        }
+
+        const isNowBoth = state.revealedD1 && state.revealedD2;
+        if (isNowBoth) {
+          clearClueCooldown();
+          clearTempLit();
+        }
+        playRevealArpeggio(isNowBoth, num);
+        renderClueStage();
+        renderState();
+
+        if (playBloom) {
+          triggerLineBloomEffect(num, dir);
+        }
+
+        // 手機版雙線揭曉展開後，若螢幕較短則平滑捲動確保「前往下一頁」按鈕完整可見
+        if (isNowBoth && window.innerWidth < 900) {
+          setTimeout(() => {
+            if (state.revealedD1 && state.revealedD2 && !state.inFinaleScreen) {
+              btnGoFinale.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+          }, 680);
+        }
+      }
+
+      /* ==================== 一字一字逐字揭曉動畫 ==================== */
+      function revealDiagonalStepByStep(num) {
+        if (state.isRevealing) return;
+        state.isRevealing = true;
+        clearTempLit();
+
+        const coords = num === 1 ? DIAG_1 : DIAG_2;
+        const foundSet = num === 1 ? state.foundD1 : state.foundD2;
+        const scale = num === 1 ? PENTATONIC_D1 : PENTATONIC_D2;
+        const isWarm = num === 2;
+        const stepDelay = 420;
+
+        if (window.innerWidth < 900) {
+          poemCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        if (num === 1) {
+          state.shownBannerD1 = 0;
+        } else {
+          state.shownBannerD2 = 0;
+        }
+        updateClueButtons();
+        renderState();
+
+        coords.forEach(([r, c], idx) => {
+          const timerId = setTimeout(() => {
+            const key = `${r}-${c}`;
+            foundSet.add(key);
+            if (num === 1) {
+              state.shownBannerD1 = idx + 1;
+            } else {
+              state.shownBannerD2 = idx + 1;
+            }
+            const cell = cellMap.get(key);
+            triggerCellPop(cell);
+            if (cell) {
+              const rect = cell.getBoundingClientRect();
+              ambientParticles.spawnSparks(
+                rect.left + rect.width / 2,
+                rect.top + rect.height / 2,
+                num
+              );
+            }
+            playPianoNote(
+              scale[idx],
+              idx === coords.length - 1 ? 2.1 : 1.45,
+              idx === coords.length - 1 ? 0.048 : 0.038,
+              0,
+              isWarm
+            );
+            renderState();
+          }, idx * stepDelay + 140);
+          state.revealTimers.push(timerId);
+        });
+
+        const finishTimerId = setTimeout(() => {
+          state.isRevealing = false;
+          finalizeDiagonal(num, false, 1);
+          if (!(state.revealedD1 && state.revealedD2)) {
+            startClueCooldown();
+          }
+        }, coords.length * stepDelay + 340);
+        state.revealTimers.push(finishTimerId);
+      }
+
+      /* ==================== 畫面狀態渲染 ==================== */
+      function renderState() {
+        const bothRevealed = state.revealedD1 && state.revealedD2;
+
+        cellMap.forEach((cell, key) => {
+          const inD1 = d1KeySet.has(key);
+          const inD2 = d2KeySet.has(key);
+          const litD1 = inD1 && (state.revealedD1 || state.foundD1.has(key));
+          const litD2 = inD2 && (state.revealedD2 || state.foundD2.has(key));
+          const isTempLit = !litD1 && !litD2 && state.tempLit.has(key);
+
+          cell.classList.toggle('is-d1', litD1);
+          cell.classList.toggle('is-d2', litD2);
+          cell.classList.toggle('is-temp-lit', isTempLit);
+          cell.classList.toggle('is-dimmed', bothRevealed && !inD1 && !inD2);
+        });
+
+        punctEls.forEach((el) => {
+          el.classList.toggle('is-dimmed', bothRevealed);
+        });
+
+        poemCard.classList.toggle('all-revealed', bothRevealed);
+
+        // 更新底部含蓄進度提示
+        if (bothRevealed) {
+          progressHint.textContent = '雙徑已明，心意盡顯';
+        } else if (state.revealedD1 || state.revealedD2) {
+          progressHint.textContent = '已尋得一重，餘韻猶在';
+        } else if (state.tempLit.size > 0) {
+          progressHint.textContent = '輕點或斜滑連筆，靜尋端倪';
+        } else {
+          progressHint.textContent = '輕點詩字，靜尋端倪';
+        }
+
+        // 更新詩箋下方揭曉聯句
+        const showLine1 = state.shownBannerD1 > 0 || state.revealedD1;
+        const showLine2 = state.shownBannerD2 > 0 || state.revealedD2;
+        const count1 = state.revealedD1 ? DIAG_1.length : state.shownBannerD1;
+        const count2 = state.revealedD2 ? DIAG_2.length : state.shownBannerD2;
+
+        revealText1.textContent = DIAG_1_TEXT.slice(0, count1);
+        revealText2.textContent = DIAG_2_TEXT.slice(0, count2);
+
+        revealBanner.classList.toggle('open', showLine1 || showLine2);
+        revealText1.classList.toggle('is-hidden', !showLine1);
+        revealText2.classList.toggle('is-hidden', !showLine2);
+        revealEpilogue.classList.toggle('is-hidden', !bothRevealed);
+        revealNextWrap.classList.toggle('is-hidden', !bothRevealed);
+
+        updateDiagonalLines();
+        ambientParticles.setFireflyMode(bothRevealed);
+      }
+
+      /* ==================== 分段線索冷卻倒數與按鈕狀態更新 ==================== */
+      function getClueCooldownRemainingMs() {
+        return Math.max(0, state.clueUnlockAt - Date.now());
+      }
+
+      function clearClueCooldown() {
+        if (state.clueCooldownTimer) {
+          clearInterval(state.clueCooldownTimer);
+          state.clueCooldownTimer = null;
+        }
+        state.clueUnlockAt = 0;
+      }
+
+      function startClueCooldown() {
+        clearClueCooldown();
+        state.clueCooldownStarted = true;
+        state.clueUnlockAt = Date.now() + CLUE_COOLDOWN_MS;
+        renderClueStage();
+
+        state.clueCooldownTimer = setInterval(() => {
+          if (getClueCooldownRemainingMs() <= 0) {
+            clearClueCooldown();
+          }
+          updateClueButtons();
+        }, 150);
+      }
+
+      function updateClueButtons() {
+        const bothRevealed = state.revealedD1 && state.revealedD2;
+        const remainingMs = getClueCooldownRemainingMs();
+        const isCooling = remainingMs > 0;
+        const remainingSec = Math.ceil(remainingMs / 1000);
+        const pct = isCooling ? ((CLUE_COOLDOWN_MS - remainingMs) / CLUE_COOLDOWN_MS) * 100 : 0;
+
+        if (state.hintStage < CLUE_STAGES.length && !bothRevealed) {
+          const labels = ['一', '二', '三'];
+          btnNextClue.classList.remove('is-hidden');
+          btnNextClue.disabled = state.isRevealing || isCooling;
+          btnNextClue.classList.toggle('is-cooling', isCooling);
+          btnNextClue.style.setProperty('--cd-pct', `${pct.toFixed(1)}%`);
+          btnNextClue.textContent = isCooling
+            ? `靜候 ${remainingSec} 秒後拆閱（${state.hintStage + 1} / 3）`
+            : `拆閱第${labels[state.hintStage]}道線索（${state.hintStage + 1} / 3）`;
+        } else {
+          btnNextClue.classList.add('is-hidden');
+          btnNextClue.classList.remove('is-cooling');
+        }
+
+        if (state.hintStage >= CLUE_STAGES.length && !bothRevealed) {
+          const targetLabel = !state.revealedD1 ? '第一重' : '第二重';
+          btnRevealStep.classList.remove('is-hidden');
+          btnRevealStep.disabled = state.isRevealing || isCooling;
+          btnRevealStep.classList.toggle('is-cooling', isCooling && !state.isRevealing);
+          btnRevealStep.style.setProperty('--cd-pct', `${pct.toFixed(1)}%`);
+          if (state.isRevealing) {
+            btnRevealStep.textContent = '逐字浮現中⋯';
+          } else if (isCooling) {
+            btnRevealStep.textContent = `靜候 ${remainingSec} 秒後揭曉（${targetLabel}）`;
+          } else {
+            btnRevealStep.textContent = `一字一字揭曉（${targetLabel}）`;
+          }
+        } else {
+          btnRevealStep.classList.add('is-hidden');
+          btnRevealStep.classList.remove('is-cooling');
+        }
+      }
+
+      function renderClueStage() {
+        clueDots.forEach((dot, idx) => {
+          dot.classList.toggle('active', idx < state.hintStage);
+        });
+
+        clueList.innerHTML = '';
+        for (let i = 0; i < state.hintStage; i++) {
+          const item = CLUE_STAGES[i];
+          const card = document.createElement('div');
+          card.className = 'clue-item';
+          card.innerHTML = `
+            <p class="clue-item-tag ${item.accent === 'gold' ? 'is-gold' : ''}">${item.tag}</p>
+            <p class="clue-item-text font-kai">${item.text}</p>
+          `;
+          clueList.appendChild(card);
+        }
+
+        updateClueButtons();
+      }
+
+      /* ==================== 右側書籤切換邏輯 ==================== */
+      function setActiveTab(tabName) {
+        if ((tabName === 'notes' || tabName === 'clue') && state.activeTab === tabName) {
+          tabName = 'poem';
+        }
+        state.activeTab = tabName;
+
+        tabPoem.classList.toggle('is-active', tabName === 'poem');
+        tabNotes.classList.toggle('is-active', tabName === 'notes');
+        tabClue.classList.toggle('is-active', tabName === 'clue');
+
+        tabPoem.setAttribute('aria-pressed', String(tabName === 'poem'));
+        tabNotes.setAttribute('aria-pressed', String(tabName === 'notes'));
+        tabClue.setAttribute('aria-pressed', String(tabName === 'clue'));
+
+        if (tabName === 'poem') {
+          sideDrawer.classList.remove('is-shown');
+          setTimeout(() => {
+            if (state.activeTab === 'poem') {
+              sideDrawer.classList.remove('is-open');
+              panelNotes.classList.add('is-hidden');
+              panelClue.classList.add('is-hidden');
+              syncLinesAfterTransition();
+            }
+          }, 260);
+        } else {
+          panelNotes.classList.toggle('is-hidden', tabName !== 'notes');
+          panelClue.classList.toggle('is-hidden', tabName !== 'clue');
+          // 初次打開線索面板時，第一步即啟動 10 秒倒數（切換分頁不重置）
+          if (
+            tabName === 'clue' &&
+            state.hintStage === 0 &&
+            !state.clueCooldownStarted &&
+            !(state.revealedD1 && state.revealedD2)
+          ) {
+            startClueCooldown();
+          } else if (tabName === 'clue') {
+            updateClueButtons();
+          }
+          sideDrawer.classList.add('is-open');
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              sideDrawer.classList.add('is-shown');
+              syncLinesAfterTransition();
+              if (window.innerWidth < 900) {
+                sideDrawer.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+              }
+            });
+          });
+        }
+      }
+
+      /* ==================== 頁面切換：規則頁 -> 詩箋 -> 終頁 ==================== */
+      function enterPoemStage() {
+        if (state.hasEnteredPoem) return;
+        state.hasEnteredPoem = true;
+
+        playEnterPoemPiano();
+
+        introScreen.classList.add('is-leaving');
+        setTimeout(() => {
+          introScreen.classList.add('is-hidden');
+          stageLayout.classList.remove('is-hidden');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              stageLayout.classList.add('is-visible');
+
+              const rows = poemRowsEl.querySelectorAll('.poem-row');
+              rows.forEach((row, idx) => {
+                setTimeout(() => {
+                  row.classList.add('row-shown');
+                }, idx * 95 + 80);
+              });
+
+              syncLinesAfterTransition();
+            });
+          });
+        }, 480);
+      }
+
+      function showFinaleScreen() {
+        if (state.inFinaleScreen) return;
+        state.inFinaleScreen = true;
+
+        stageLayout.classList.remove('is-visible');
+        setTimeout(() => {
+          if (!state.inFinaleScreen) return;
+          stageLayout.classList.add('is-hidden');
+          finaleScreen.classList.remove('is-hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              finaleScreen.classList.add('is-visible');
+              playPianoNote(midiToFreq(67), 2.2, 0.046, 0, true);     // G4
+              playPianoNote(midiToFreq(72), 2.4, 0.046, 0.16, true);  // C5
+              playPianoNote(midiToFreq(76), 2.6, 0.048, 0.32, false); // E5
+            });
+          });
+        }, 460);
+      }
+
+      function returnToPoemFromFinale() {
+        if (!state.inFinaleScreen) return;
+        state.inFinaleScreen = false;
+
+        finaleScreen.classList.remove('is-visible');
+        setTimeout(() => {
+          if (state.inFinaleScreen) return;
+          finaleScreen.classList.add('is-hidden');
+          stageLayout.classList.remove('is-hidden');
+
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              stageLayout.classList.add('is-visible');
+              syncLinesAfterTransition();
+              setTimeout(updateDiagonalLines, 750);
+            });
+          });
+        }, 420);
+      }
+
+      function resetAllState() {
+        clearRevealTimers();
+        clearBloomTimers();
+        clearTempLit();
+        clearClueCooldown();
+        state.foundD1.clear();
+        state.foundD2.clear();
+        state.revealedD1 = false;
+        state.revealedD2 = false;
+        state.shownBannerD1 = 0;
+        state.shownBannerD2 = 0;
+        state.hintStage = 0;
+        state.clueCooldownStarted = false;
+        state.diagDir = { 1: 1, 2: 1 };
+
+        cellMap.forEach((cell) => {
+          cell.classList.remove(
+            'char-pop',
+            'ink-ripple',
+            'clue-ripple',
+            'clue-ripple-gold',
+            'bloom-d1',
+            'bloom-d2'
+          );
+          cell.style.removeProperty('--bloom-delay');
+        });
+        revealText1.classList.remove('is-blooming');
+        revealText2.classList.remove('is-blooming');
+
+        playPianoNote(midiToFreq(60), 1.4, 0.044, 0, true);
+        if (state.activeTab === 'clue') {
+          startClueCooldown();
+        } else {
+          renderClueStage();
+        }
+        renderState();
+
+        if (state.inFinaleScreen) {
+          returnToPoemFromFinale();
+        }
+      }
+
+      /* ==================== 事件綁定 ==================== */
+      btnEnterPoem.addEventListener('click', enterPoemStage);
+
+      tabPoem.addEventListener('click', () => {
+        playPianoNote(midiToFreq(64), 1.1, 0.032, 0, true);
+        setActiveTab('poem');
+      });
+
+      tabNotes.addEventListener('click', () => {
+        playPianoNote(midiToFreq(67), 1.1, 0.032, 0, true);
+        setActiveTab('notes');
+      });
+
+      tabClue.addEventListener('click', () => {
+        playPianoNote(midiToFreq(69), 1.15, 0.032, 0, true);
+        setActiveTab('clue');
+      });
+
+      document.querySelectorAll('[data-close-drawer]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          playPianoNote(midiToFreq(64), 1.0, 0.028, 0, true);
+          setActiveTab('poem');
+        });
+      });
+
+      tabAudio.addEventListener('click', () => {
+        state.muted = !state.muted;
+        audioLabel.textContent = state.muted ? '靜音' : '音律';
+        tabAudio.setAttribute('aria-pressed', String(!state.muted));
+        if (!state.muted) {
+          playPianoNote(midiToFreq(72), 1.35, 0.042, 0, false);
+        }
+      });
+
+      tabReset.addEventListener('click', resetAllState);
+
+      btnNextClue.addEventListener('click', () => {
+        if (
+          state.hintStage >= CLUE_STAGES.length ||
+          state.isRevealing ||
+          getClueCooldownRemainingMs() > 0
+        ) {
+          return;
+        }
+        state.hintStage += 1;
+        playClueChord(state.hintStage);
+        startClueCooldown();
+      });
+
+      btnRevealStep.addEventListener('click', () => {
+        if (state.isRevealing || getClueCooldownRemainingMs() > 0) return;
+        if (!state.revealedD1) {
+          revealDiagonalStepByStep(1);
+        } else if (!state.revealedD2) {
+          revealDiagonalStepByStep(2);
+        }
+      });
+
+      btnGoFinale.addEventListener('click', showFinaleScreen);
+
+      btnFinaleBack.addEventListener('click', () => {
+        playPianoNote(midiToFreq(64), 1.3, 0.04, 0, true);
+        returnToPoemFromFinale();
+      });
+
+      btnFinaleReset.addEventListener('click', resetAllState);
+
+      window.addEventListener('resize', () => {
+        updateDiagonalLines();
+        ambientParticles.resize();
+      });
+
+      if ('ResizeObserver' in window) {
+        const ro = new ResizeObserver(() => updateDiagonalLines());
+        ro.observe(poemGridWrap);
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          updateDiagonalLines();
+        });
+      }
+
+      /* ==================== 背景粒子與綻放星塵畫布（淡青微塵 -> 暖鵝黃螢火） ==================== */
+      const ambientParticles = (function () {
+        const canvas = document.getElementById('ambient-canvas');
+        const ctx = canvas.getContext('2d');
+        const prefersReducedMotion =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let width = 0;
+        let height = 0;
+        let fireflyBlend = 0;
+        let targetBlend = 0;
+        let rafId = null;
+        const particles = [];
+        const sparks = [];
+        const COUNT = 34;
+
+        function resize() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          width = window.innerWidth;
+          height = window.innerHeight;
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          canvas.style.width = `${width}px`;
+          canvas.style.height = `${height}px`;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (prefersReducedMotion) drawFrame(false);
+        }
+
+        function initParticles() {
+          particles.length = 0;
+          for (let i = 0; i < COUNT; i++) {
+            particles.push({
+              x: Math.random() * width,
+              y: Math.random() * height,
+              r: 1.2 + Math.random() * 2.4,
+              vx: (Math.random() - 0.5) * 0.28,
+              vy: -0.14 - Math.random() * 0.24,
+              phase: Math.random() * Math.PI * 2,
+              speed: 0.014 + Math.random() * 0.02
+            });
+          }
+        }
+
+        function setFireflyMode(enabled) {
+          targetBlend = enabled ? 1 : 0;
+          if (prefersReducedMotion) {
+            fireflyBlend = targetBlend;
+            drawFrame(false);
+          }
+        }
+
+        // 在綻放的字格位置飄散細緻星塵
+        function spawnSparks(x, y, num) {
+          if (prefersReducedMotion) return;
+          const color = num === 1 ? [142, 176, 96] : [224, 208, 118];
+          for (let i = 0; i < 6; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const speed = 0.28 + Math.random() * 0.65;
+            sparks.push({
+              x: x + (Math.random() - 0.5) * 10,
+              y: y + (Math.random() - 0.5) * 10,
+              vx: Math.cos(angle) * speed,
+              vy: Math.sin(angle) * speed - 0.32,
+              r: 1.4 + Math.random() * 2.1,
+              life: 1,
+              decay: 0.008 + Math.random() * 0.007,
+              color
+            });
+          }
+        }
+
+        function drawFrame(advance) {
+          fireflyBlend += (targetBlend - fireflyBlend) * (prefersReducedMotion ? 1 : 0.03);
+          ctx.clearRect(0, 0, width, height);
+
+          // 1. 背景微塵與暖黃螢火
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            if (advance) {
+              p.phase += p.speed;
+              p.x += p.vx + Math.sin(p.phase) * 0.16;
+              p.y += p.vy;
+
+              if (p.y < -12) {
+                p.y = height + 12;
+                p.x = Math.random() * width;
+              }
+              if (p.x < -12) p.x = width + 12;
+              if (p.x > width + 12) p.x = -12;
+            }
+
+            const pulse = 0.55 + 0.45 * Math.sin(p.phase * 1.4);
+            const rCol = Math.round(104 + (234 - 104) * fireflyBlend);
+            const gCol = Math.round(128 + (222 - 128) * fireflyBlend);
+            const bCol = Math.round(92 + (132 - 92) * fireflyBlend);
+            const alpha = (0.16 + 0.48 * fireflyBlend) * pulse;
+
+            if (fireflyBlend > 0.15) {
+              const glow = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 4.5);
+              glow.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${(alpha * 0.9).toFixed(3)})`);
+              glow.addColorStop(1, `rgba(${rCol}, ${gCol}, ${bCol}, 0)`);
+              ctx.fillStyle = glow;
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, p.r * 4.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r * (1 + fireflyBlend * 0.2), 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 2. 整句綻放星塵
+          for (let i = sparks.length - 1; i >= 0; i--) {
+            const s = sparks[i];
+            if (advance) {
+              s.x += s.vx;
+              s.y += s.vy;
+              s.vx *= 0.985;
+              s.vy = s.vy * 0.985 - 0.008;
+              s.life -= s.decay;
+            }
+            if (s.life <= 0) {
+              sparks.splice(i, 1);
+              continue;
+            }
+            const [rCol, gCol, bCol] = s.color;
+            const alpha = s.life * 0.72;
+            const glow = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 3.8);
+            glow.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha.toFixed(3)})`);
+            glow.addColorStop(1, `rgba(${rCol}, ${gCol}, ${bCol}, 0)`);
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(s.x, s.y, s.r * 3.8, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        function tick() {
+          if (document.hidden || prefersReducedMotion) {
+            rafId = null;
+            return;
+          }
+          drawFrame(true);
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function start() {
+          if (prefersReducedMotion) {
+            drawFrame(false);
+            return;
+          }
+          if (!rafId && !document.hidden) {
+            rafId = requestAnimationFrame(tick);
+          }
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            if (rafId) {
+              cancelAnimationFrame(rafId);
+              rafId = null;
+            }
+          } else {
+            start();
+          }
+        });
+
+        resize();
+        initParticles();
+        return { resize, setFireflyMode, spawnSparks, start };
+      })();
+
+      /* ==================== 初始化啟動 ==================== */
+      function initApp() {
+        buildPoemGrid();
+        renderClueStage();
+        renderState();
+        ambientParticles.start();
+        ensureAudioContext(false, true);
+        preloadSalamanderSamples();
+      }
+
+      if (document.readyState === 'complete') {
+        initApp();
+      } else {
+        window.addEventListener('load', initApp);
+      }
+    })();
+  </script>
+</body>
+</html>
